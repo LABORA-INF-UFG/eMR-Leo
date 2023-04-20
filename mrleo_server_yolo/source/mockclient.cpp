@@ -89,28 +89,7 @@ void MockClient::startThread(unsigned long delay, int fps,
       imagecounter++;
       cv::Mat frame;
       cap >> frame; // get a new frame from camera
-
       
-      //DarkHelp::NN nn("./yolov3.cfg", "./yolov3.weights", "./coco.names");
-      DarkHelp::NN nn("./yolov4-tiny.cfg", "./yolov4-tiny.weights", "./coco.names");
-      const auto colours = nn.config.annotation_colours;
-      nn.config.threshold = 0.4;
-      const int line_thicker = 2;
-
-      const auto results=nn.predict(frame);
-
-      cv::Rect roi;
-            for (const auto & prediction : results)
-            {
-                roi = prediction.rect;
-                const auto & colour = colours[prediction.best_class];
-                cv::rectangle(frame, cv::Point(roi.x,roi.y), cv::Point(roi.x+roi.width, roi.y+roi.height), 
-                                colour, line_thicker, cv::LINE_AA);
-                std::string txt = prediction.name;
-                cv::putText(frame, txt, cv::Point(roi.x,roi.y+2), cv::FONT_HERSHEY_PLAIN, 2.0, colour); 
-            }           
-      
-
       emit matReady(getSession(), imagecounter, cvMatPtr(new cv::Mat(frame))); //emit que manda pro mrserver que plota a captura na tela.
       // if ((imagecounter % 500) == 100) {
       //  fDebug << "Trigger B";

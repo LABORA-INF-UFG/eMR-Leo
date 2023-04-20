@@ -102,20 +102,19 @@ void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
   
   const int line_thicker = 2;
   const auto colours = nn->config.annotation_colours;
-  //nn->config.threshold = 0.4;
-  //nn->predict(dstImage, 0.4);
+  nn->config.threshold = 0.4;
+  const auto results = nn->predict(dstImage);
   
-  // if(colours.empty()){
-  //   fDebug "Nao carreguei as cores!";
-  // }else{
-  //   fDebug << "Carreguei as cores!";
-  // }
-  //const auto result = nn->predict(dstImage);
-  
-  // if(result.empty()){
-  //   fDebug << "Nao foi possivel inicializar o metodo predict!";
-  // }
-  
+  cv::Rect roi;
+    for (const auto & prediction : results)
+    {
+      roi = prediction.rect;
+      const auto & colour = colours[prediction.best_class];
+      cv::rectangle(dstImage, cv::Point(roi.x,roi.y), cv::Point(roi.x+roi.width, roi.y+roi.height), 
+                      colour, line_thicker, cv::LINE_AA);
+      std::string txt = prediction.name;
+      cv::putText(dstImage, txt, cv::Point(roi.x,roi.y+2), cv::FONT_HERSHEY_PLAIN, 2.0, colour); 
+    }           
 
 
   if (mEmitJPEG) {
