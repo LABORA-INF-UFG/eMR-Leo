@@ -152,9 +152,7 @@ void ImageProcesser::addQImageToProcessQueue(qint32 session, quint32 frameid, QI
  */
 void ImageProcesser::addMatToProcessQueue(qint32 session, quint32 frameid, cvMatPtr image)
 {
-  fDebug << "Entrei no addMatToProcessQueue no ImageProcesser";
   if (mAllowAllSources || session == mSession) {
-    fDebug << "Entrei no IF dele tambem!";
     mProcessQueueMutex.lock();
     mMatProcessQueue = image;
     mMatQueuePosition = frameid;
@@ -232,12 +230,9 @@ void ImageProcesser::processQImage(qint32 session, quint32 frameid, QImage image
  */
 void ImageProcesser::processMat(qint32 session, quint32 frameid, cvMatPtr mat)
 {
-  fDebug << "Entrei no processMat no ImageProcesser";
   if (!mAllowAllSources && session != mSession) {
-    fDebug << "Entrei no If dele tambem e dei return";
     return;
   }
-  fDebug << "Nao entrei no If e passei direto sem dar return";
   mProcessQueueMutex.lock();
   mat = mMatProcessQueue;
   frameid = mMatQueuePosition;
@@ -256,6 +251,7 @@ void ImageProcesser::processMat(qint32 session, quint32 frameid, cvMatPtr mat)
     mProcessingStartedTimes.insert(frameid, mUptime->nsecsElapsed());
   }
   process(mSession, frameid, mat);
+
 }
 
 

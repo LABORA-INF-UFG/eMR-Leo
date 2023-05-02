@@ -104,8 +104,8 @@ void MockClient::startThread(unsigned long delay, int fps,
       // }
     }
   } else {
+    QThread::sleep(1);
     cv::VideoCapture cap(path.toStdString());
-    int frameRate = cap.get(5);
 
     if(!cap.isOpened()){
         fDebug << "Video could not be opened!";
@@ -120,9 +120,9 @@ void MockClient::startThread(unsigned long delay, int fps,
         bool isSuccess = cap.read(frame);
 
         if(isSuccess == true){
+          QThread::sleep(1);
           emit matReady(getSession(), imagecounter, cvMatPtr(new cv::Mat(frame)));
-          cv::waitKey(30);
-          fDebug << "Frame emitted! Video FPS is " <<  frameRate;
+          fDebug << "Frame processed!";
         }
 
         if(isSuccess == false){

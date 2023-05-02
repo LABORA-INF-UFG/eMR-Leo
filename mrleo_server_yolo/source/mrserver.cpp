@@ -141,7 +141,6 @@ void MRServer::loadNN()
     fDebug << "All files have been uploaded successfully";
   }
   else {
-      // qDebug() << "Debug QFileInfo" << QDir::currentPath() + QDir::separator() + "yolov3.cfg";
       fDebug << "Error: Could not find the required files.";
       fDebug << "Place yolov4-tiny.cfg, yolov4-tiny.weights, and coco.names in the executable's directory.";
   }      
@@ -532,7 +531,7 @@ void MRServer::newSession(qint32 sessionId, QString host, quint16 port)
     session->videoreceiver = videoreceiver;
     videoreceiver->moveToThread(new QThread(this));
     videoreceiver->thread()->start();
-    qDebug() << "O RETORNO DO CONNECT DO VIDEORECEIVER FOI: " << QObject::connect(videoreceiver, &VideoReceiver::ready,
+    QObject::connect(videoreceiver, &VideoReceiver::ready,
                      this, &MRServer::videoReceiverReady);
   }
 
@@ -583,10 +582,10 @@ void MRServer::newSession(qint32 sessionId, QString host, quint16 port)
   }
 
   if (videoreceiver) {
-    qDebug() << "O RETORNO DO CONNECT DO ADDMATTOPROCESSQUEUE FOI: " << QObject::connect(videoreceiver, &NetworkConnection::matReady,
+     QObject::connect(videoreceiver, &NetworkConnection::matReady,
                      imageprocesser, &ImageProcesser::addMatToProcessQueue,
                      Qt::DirectConnection);
-    qDebug() << "O RETORNO DO CONNECT DO PROCESSMAT FOI: " << QObject::connect(videoreceiver, &NetworkConnection::matReady,
+    QObject::connect(videoreceiver, &NetworkConnection::matReady,
                      imageprocesser, &ImageProcesser::processMat);
     if (mFileWriter) {
       QObject::connect(videoreceiver, &NetworkConnection::matReady,

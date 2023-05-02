@@ -246,6 +246,7 @@ void VideoTransmitter::processQImage(qint32 session, quint32 frameid, QImage ima
     mTimer = new QElapsedTimer;
     mTimer->start();
   }
+
   auto buffer = gst_buffer_new_and_alloc(static_cast<gsize>(image.byteCount()));
   gst_buffer_fill(buffer, 0, image.constBits(), static_cast<gsize>(image.byteCount()));
   gst_buffer_set_flags(buffer, GST_BUFFER_FLAG_LIVE);
@@ -260,6 +261,7 @@ void VideoTransmitter::processQImage(qint32 session, quint32 frameid, QImage ima
   if (result != GST_FLOW_OK) {
     fDebug << "Failure when pushing image" << frameid;
   }
+
 }
 
 /**

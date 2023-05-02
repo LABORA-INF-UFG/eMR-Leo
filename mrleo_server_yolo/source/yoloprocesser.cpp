@@ -19,6 +19,7 @@
 #include <QElapsedTimer>
 #include <DarkHelp.hpp>
 
+
 namespace MRLeo {
 
 /**
@@ -97,6 +98,8 @@ void YoloProcesser::setDebugMode(bool enable)
 void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
 {
   fDebug << "Yolo::Processer";
+  QThread::sleep(1);
+
   Q_UNUSED(session);
   cv::Mat dstImage = *image;
 
@@ -104,6 +107,7 @@ void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
   const auto colours = nn->config.annotation_colours;
   nn->config.threshold = 0.4;
   const auto results = nn->predict(dstImage);
+
   
   cv::Rect roi;
     for (const auto & prediction : results)
@@ -117,12 +121,12 @@ void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
     }
   
   if (mEmitJPEG) {
-    fDebug << "Emitting JPEG";
+    // fDebug << "Emitting JPEG";
     emit sendFile(mSession, NetworkConnection::File(
                     NetworkConnection::FileType::IMAGE, frameid, jpegFromMat(dstImage)));
   }
   if (mEmitQImage) {
-    fDebug << "Emitted QImage!";
+    // fDebug << "Emitted QImage!";
     emit sendQImage(mSession, frameid, qImageFromMat(dstImage)); 
   }
 
