@@ -130,8 +130,8 @@ MRServer::~MRServer()
 void MRServer::loadNN()
 {
   fDebug << "Loading darknet with default files";
-  QFileInfo homeDirDarknetConfigFile(QDir::currentPath() + QDir::separator() + "yolov3.cfg");
-  QFileInfo homeDirDarknetWeightFile(QDir::currentPath() + QDir::separator() + "yolov3.weights");
+  QFileInfo homeDirDarknetConfigFile(QDir::currentPath() + QDir::separator() + "yolov4-tiny.cfg");
+  QFileInfo homeDirDarknetWeightFile(QDir::currentPath() + QDir::separator() + "yolov4-tiny.weights");
   QFileInfo homeDirDarknetDatasetFile(QDir::currentPath() + QDir::separator() + "coco.names");
   if (homeDirDarknetConfigFile.exists() && homeDirDarknetWeightFile.exists() &&       homeDirDarknetDatasetFile.exists()) {
 	  darknet = new DarkHelp::NN (
@@ -143,7 +143,7 @@ void MRServer::loadNN()
   else {
       // qDebug() << "Debug QFileInfo" << QDir::currentPath() + QDir::separator() + "yolov3.cfg";
       fDebug << "Error: Could not find the required files.";
-      fDebug << "Place yolov3.cfg, yolov3.weights, and coco.names in the executable's directory.";
+      fDebug << "Place yolov4-tiny.cfg, yolov4-tiny.weights, and coco.names in the executable's directory.";
   }      
 }
 
@@ -215,7 +215,6 @@ void MRServer::displayImage(qint32 session, quint32 frameid, QImage image)
   Q_UNUSED(image);
 #ifdef ENABLE_WIDGET_SUPPORT
   if (mWindows.contains(session)) {
-    // qDebug() << "ACABEI DE ENTRAR NA FUNCAO DISPLYIMAGE!";
     bool resizeToFit = false;
     auto pixmap = mMockClients.isEmpty() ?
           QPixmap::fromImage(image) :
@@ -244,8 +243,6 @@ void ClickableLabel::mousePressEvent(QMouseEvent *event) {
  */
 void MRServer::addMockClient(bool useCamera, QString path)
 {
-  // fDebug << "ACABEI DE ENTRAR NA FUNCAO ADDMOCKCLIENT!";
-  // fDebug << "A VARIAVEL MDISPLAYRESULT E:" << mDisplayResult;
   auto mockClient = new MockClient();
   if (!mockClient) {
     return;
@@ -288,8 +285,6 @@ void MRServer::forceVideoInputFromCamera(QString path)
 
 void MRServer::setBenchmarkingMode(bool enable)
 {
-  // fDebug << "ACABEI DE ENTRAR NA FUNCAO BECHMARKINGMODE";
-  // fDebug << "A VARIAVEL MDISPLAYRESULT E:" << mDisplayResult;
   if (mBenchmarking) {
     fDebug << "Benchmarking mode enabled.";
   }
@@ -500,9 +495,7 @@ void MRServer::newSession(qint32 sessionId, QString host, quint16 port)
   case YOLO:
     loadNN();
     if (darknet != nullptr) {
-    	imageprocesser = new YoloProcesser(sessionId, darknet, mBenchmarking, mLogTime);
-    	//fDebug << "Chegando ao final";
-    	// return;
+    	imageprocesser = new YoloProcesser(sessionId, darknet, mBenchmarking, mLogTime, true);
     }
     break;
   default:
@@ -539,7 +532,7 @@ void MRServer::newSession(qint32 sessionId, QString host, quint16 port)
     session->videoreceiver = videoreceiver;
     videoreceiver->moveToThread(new QThread(this));
     videoreceiver->thread()->start();
-    QObject::connect(videoreceiver, &VideoReceiver::ready,
+    qDebug() << "O RETORNO DO CONNECT DO VIDEORECEIVER FOI: " << QObject::connect(videoreceiver, &VideoReceiver::ready,
                      this, &MRServer::videoReceiverReady);
   }
 
@@ -590,11 +583,10 @@ void MRServer::newSession(qint32 sessionId, QString host, quint16 port)
   }
 
   if (videoreceiver) {
-    // fDebug << "PASSEI DENTRO DO IF DO VIDEORECEIVER";
-    QObject::connect(videoreceiver, &NetworkConnection::matReady,
+    qDebug() << "O RETORNO DO CONNECT DO ADDMATTOPROCESSQUEUE FOI: " << QObject::connect(videoreceiver, &NetworkConnection::matReady,
                      imageprocesser, &ImageProcesser::addMatToProcessQueue,
                      Qt::DirectConnection);
-    QObject::connect(videoreceiver, &NetworkConnection::matReady,
+    qDebug() << "O RETORNO DO CONNECT DO PROCESSMAT FOI: " << QObject::connect(videoreceiver, &NetworkConnection::matReady,
                      imageprocesser, &ImageProcesser::processMat);
     if (mFileWriter) {
       QObject::connect(videoreceiver, &NetworkConnection::matReady,
@@ -602,7 +594,7 @@ void MRServer::newSession(qint32 sessionId, QString host, quint16 port)
     }
   }
   // Send graphics output
-  // fDebug << "PASSEI POR SEND GRAPHICS OUTPUT";
+  
   QObject::connect(imageprocesser, &ImageProcesser::sendQImage,
                    videotransmitter, &VideoTransmitter::addQImageToProcessQueue,
                    Qt::DirectConnection);
@@ -613,9 +605,7 @@ void MRServer::newSession(qint32 sessionId, QString host, quint16 port)
                      mFileWriter, &ImageWriter::writeImage);
   }
   // GUI window output
-  // fDebug << "PASSEI POR GUI WINDOW OUTPUT";
   if (mDisplayResult) {
-    // fDebug << "ENTREI NO IF DO MDISPLAYRESULT";
     QObject::connect(imageprocesser, &ImageProcesser::sendQImage,
                      this, &MRServer::displayImage);
     QObject::connect(videoreceiver, &VideoReceiver::matReady,

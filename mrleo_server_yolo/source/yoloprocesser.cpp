@@ -13,7 +13,6 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/ximgproc.hpp>
-#include <opencv2/core/utils/logger.hpp>
 #include <QJsonDocument>
 #include <QDir>
 #include <QThread>
@@ -29,12 +28,13 @@ namespace MRLeo {
  */
 YoloProcesser::YoloProcesser(
     qint32 session, DarkHelp::NN* nn,
-                            bool benchmarking, bool logTimes)
+                            bool benchmarking, bool logTimes, bool loopClosing)
 {
   mSession = session;
   this->nn = nn;
   mLogTime = logTimes;
   mCalibrateMode = false;
+  mLoopClosing = loopClosing;
   mBenchmarking = benchmarking;
   mRunning = true;
 }
@@ -56,6 +56,7 @@ YoloProcesser::~YoloProcesser()
  */
 void YoloProcesser::setCalibrateMode(bool setEnabled)
 {
+
 }
 
 /**
@@ -97,9 +98,8 @@ void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
 {
   fDebug << "Yolo::Processer";
   Q_UNUSED(session);
-  cv::Mat dstImage = *image; //captura do ponteiro que contém o frame
+  cv::Mat dstImage = *image;
 
-  
   const int line_thicker = 2;
   const auto colours = nn->config.annotation_colours;
   nn->config.threshold = 0.4;
@@ -114,9 +114,8 @@ void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
                       colour, line_thicker, cv::LINE_AA);
       std::string txt = prediction.name;
       cv::putText(dstImage, txt, cv::Point(roi.x,roi.y+2), cv::FONT_HERSHEY_PLAIN, 2.0, colour); 
-    }           
-
-
+    }
+  
   if (mEmitJPEG) {
     fDebug << "Emitting JPEG";
     emit sendFile(mSession, NetworkConnection::File(
@@ -124,8 +123,10 @@ void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
   }
   if (mEmitQImage) {
     fDebug << "Emitted QImage!";
-    emit sendQImage(mSession, frameid, qImageFromMat(dstImage)); //emit que manda o frame para o mockclient 
+    emit sendQImage(mSession, frameid, qImageFromMat(dstImage)); 
   }
+
+  
 }
 
 /**

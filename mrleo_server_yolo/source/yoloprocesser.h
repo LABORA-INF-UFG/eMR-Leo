@@ -46,7 +46,7 @@ class YoloProcesser : public ImageProcesser {
 
 public:
   explicit YoloProcesser(qint32 session, DarkHelp::NN* nn,
-                            bool benchmarking, bool logTimes);
+                            bool benchmarking, bool logTimes, bool loopClosing);
   ~YoloProcesser() override;
   void setDebugMode(bool enable) override;
 
@@ -77,6 +77,7 @@ private:
   // ViewerAR *mViewerAR;
   QString m3DObjectType;
   std::thread* mViewerARthread;
+  bool mLoopClosing;
 };
 
 }
