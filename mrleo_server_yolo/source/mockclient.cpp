@@ -21,6 +21,7 @@
 #include <opencv2/highgui/highgui.hpp>
 #include <DarkHelp.hpp>
 
+
 namespace MRLeo {
 
 MockClient::MockClient()
@@ -90,7 +91,7 @@ void MockClient::startThread(unsigned long delay, int fps,
       cv::Mat frame;
       cap >> frame; // get a new frame from camera
       
-      emit matReady(getSession(), imagecounter, cvMatPtr(new cv::Mat(frame))); //emit que manda pro mrserver que plota a captura na tela.
+      emit matReady(getSession(), imagecounter, cvMatPtr(new cv::Mat(frame))); 
       // if ((imagecounter % 500) == 100) {
       //  fDebug << "Trigger B";
       //  emit fileReady(getSession(), NetworkConnection::File(
@@ -103,53 +104,81 @@ void MockClient::startThread(unsigned long delay, int fps,
       // }
     }
   } else {
+    cv::VideoCapture cap(path.toStdString());
+    int frameRate = cap.get(5);
 
-    if (delay && this->thread()) {
-      thread()->msleep(delay);
+    if(!cap.isOpened()){
+        fDebug << "Video could not be opened!";
+    }  
+
+    while (cap.isOpened())
+    {
+        fDebug << "Image id: " << imagecounter;
+        imagecounter++;
+        cv::Mat frame;
+        cap >> frame;
+        bool isSuccess = cap.read(frame);
+
+        if(isSuccess == true){
+          emit matReady(getSession(), imagecounter, cvMatPtr(new cv::Mat(frame)));
+          cv::waitKey(30);
+          fDebug << "Frame emitted! Video FPS is " <<  frameRate;
+        }
+
+        if(isSuccess == false){
+          fDebug << "Video play is disconnected!";
+          break;
+        }
     }
-    mElapsedTimer = new QElapsedTimer;
-    mElapsedTimer->start();
-    if (path.isEmpty()) {
-      path = "Mock";
-    }
-    QDir directory(path);
-    fDebug << "Using images in " << directory.absolutePath();
-    QStringList *files = new QStringList(directory.entryList(
-          QStringList() << "*.jpg" << "*.JPG",
-          QDir::Files, QDir::Name));
-    if (files->empty()) {
-      fDebug << "No mock files in directory " << path;
-      return;
-    }
-    files->sort();
-    if (fps < 1) {
-      fps = 10;
-    }
-    int interval = (double) 1000 / fps;
-    if (fps < 1) {
-      fps = 100;
-    }
-    int* ptrimagecounter = new int;
-    mRecurringTimer = new QTimer;
-    QObject::connect(mRecurringTimer, &QTimer::timeout, [=](){
-      if (!mRun || files->empty()) {
-        mRecurringTimer->stop();
-        return;
-      }
-      int currFrame = (mElapsedTimer->elapsed() / interval) % files->size();
-      QString filename = files->at(currFrame);
-      *ptrimagecounter += 1;
-      QString fullpath = path + QDir::separator() + filename;
-      QFile file(fullpath);
-      if (file.open(QIODevice::ReadOnly)) {
-        QByteArrayPtr data(new QByteArray(file.readAll()));
-        emit fileReady(getSession(), NetworkConnection::File(
-                         NetworkConnection::FileType::IMAGE, *ptrimagecounter, data));
-      }
-    });
-    mRecurringTimer->setInterval(static_cast<double>(1000) / fps);
-    mRecurringTimer->start();
+
+
+    // if (delay && this->thread()) {
+    //   thread()->msleep(delay);
+    // }
+    // mElapsedTimer = new QElapsedTimer;
+    // mElapsedTimer->start();
+    // if (path.isEmpty()) {
+    //   path = "Mock";
+    // }
+    // QDir directory(path);
+    // fDebug << "Using images in " << directory.absolutePath();
+    // QStringList *files = new QStringList(directory.entryList(
+    //       QStringList() << "*.jpg" << "*.JPG",
+    //       QDir::Files, QDir::Name));
+    // if (files->empty()) {
+    //   fDebug << "No mock files in directory " << path;
+    //   return;
+    // }
+    // files->sort();
+    // if (fps < 1) {
+    //   fps = 10;
+    // }
+    // int interval = (double) 1000 / fps;
+    // if (fps < 1) {
+    //   fps = 100;
+    // }
+    // int* ptrimagecounter = new int;
+    // mRecurringTimer = new QTimer;
+    // QObject::connect(mRecurringTimer, &QTimer::timeout, [=](){
+    //   if (!mRun || files->empty()) {
+    //     mRecurringTimer->stop();
+    //     return;
+    //   }
+    //   int currFrame = (mElapsedTimer->elapsed() / interval) % files->size();
+    //   QString filename = files->at(currFrame);
+    //   *ptrimagecounter += 1;
+    //   QString fullpath = path + QDir::separator() + filename;
+    //   QFile file(fullpath);
+    //   if (file.open(QIODevice::ReadOnly)) {
+    //     QByteArrayPtr data(new QByteArray(file.readAll()));
+    //     emit fileReady(getSession(), NetworkConnection::File(
+    //                      NetworkConnection::FileType::IMAGE, *ptrimagecounter, data));
+    //   }
+    // });
+    // mRecurringTimer->setInterval(static_cast<double>(1000) / fps);
+    // mRecurringTimer->start();
   }
 }
 
 }
+
