@@ -1,0 +1,8 @@
+/usr/include/DarkHelp.hpp
+/usr/include/DarkHelpConfig.hpp
+/usr/include/DarkHelpNN.hpp
+/usr/include/DarkHelpPredictionResult.hpp
+/usr/include/DarkHelpUtils.hpp
+/usr/lib/libdarkhelp.a
+/usr/bin/DarkHelp
+/usr/bin/DarkHelpServer

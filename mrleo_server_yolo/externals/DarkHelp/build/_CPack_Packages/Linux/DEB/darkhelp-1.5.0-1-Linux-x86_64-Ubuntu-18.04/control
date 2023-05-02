@@ -1,0 +1,9 @@
+Package: darkhelp
+Version: 1.5.0-1
+Section: other
+Priority: optional
+Architecture: amd64
+Installed-Size: 2213
+Maintainer: Stephane Charette <stephanecharette@gmail.com>
+Description: DarkHelp C++ library
+

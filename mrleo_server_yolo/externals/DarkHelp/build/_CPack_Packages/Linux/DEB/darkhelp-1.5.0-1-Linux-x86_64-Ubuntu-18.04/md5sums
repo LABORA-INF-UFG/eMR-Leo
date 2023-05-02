@@ -1,0 +1,8 @@
+28f6bdf2c0a7b2a2745545e435a563ea  usr/include/DarkHelpNN.hpp
+00dd653d7d3284da6aeb01e1ddcd1dfe  usr/include/DarkHelpUtils.hpp
+2ac54f990f59306c52b1792458655956  usr/include/DarkHelpPredictionResult.hpp
+8102a3bfe237ecd8a5d2f528a8d109fe  usr/include/DarkHelpConfig.hpp
+86df0cd23df4ca055033aae666871cca  usr/include/DarkHelp.hpp
+517388db9a1bbb4467a91b9b72f1572b  usr/lib/libdarkhelp.a
+0010216c3d9070c8ba41c04ceb21bb67  usr/bin/DarkHelp
+fe67e9b741a7f34b3c1777a4743cb6ef  usr/bin/DarkHelpServer
