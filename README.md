@@ -30,23 +30,23 @@ All the test were made using Ubuntu 18.04
 * Install OSMesa:  
  ```sudo apt install libosmesa6-dev```
  
-* Install darknet:
+* Install darknet:  
   To build Darknet you must open the Makefile and set the variables with **LIBSO=1** and **OPENCV=1** variable set to have it build **libdarknet.so**
-  ```sudo apt-get install build-essential git libopencv-dev```
-  ```git clone https://github.com/AlexeyAB/darknet.git```
-  ```cd darknet```
-  ```make```
-  ```sudo cp libdarknet.so /usr/local/lib/```
-  ```sudo cp include/darknet.h /usr/local/include/```
-  ```sudo ldconfig```
+  ```sudo apt-get install build-essential git libopencv-dev```  
+  ```git clone https://github.com/AlexeyAB/darknet.git```  
+  ```cd darknet```  
+  ```make```  
+  ```sudo cp libdarknet.so /usr/local/lib/```  
+  ```sudo cp include/darknet.h /usr/local/include/```  
+  ```sudo ldconfig```  
 
-  * Install DarkHelp:
-   ```sudo apt-get install cmake build-essential libtclap-dev libmagic-dev libopencv-dev```
-   ```git clone https://github.com/stephanecharette/DarkHelp.git```
-   ```cd DarkHelp```
-   ```mkdir build```
-   ```cd build```
-   ```cmake -DCMAKE_BUILD_TYPE=Release ..```
-   ```make```
-   ```make package```
-   ```sudo dpkg -i darkhelp*.deb```
+  * Install DarkHelp: 
+   ```sudo apt-get install cmake build-essential libtclap-dev libmagic-dev libopencv-dev```  
+   ```git clone https://github.com/stephanecharette/DarkHelp.git```  
+   ```cd DarkHelp```  
+   ```mkdir build```  
+   ```cd build```  
+   ```cmake -DCMAKE_BUILD_TYPE=Release ..```  
+   ```make```  
+   ```make package```  
+   ```sudo dpkg -i darkhelp*.deb```  
