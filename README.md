@@ -2,13 +2,11 @@
 Repository focused on documentation related to the Mobile AR project
 
 - [Setting up the environment](#setting-up-the-environment)
- 	- [Installing libraries](#installing-libraries)
-	- [Installing programs](#installing-programs)
-	- [The client side](#the-client-side)
-	- [The server side](#the-server-side)
 - [Running all together](#running-all-together)
 
-### Setting up the build environment on Ubuntu 18.04
+### Setting up the environment
+All the test were made using Ubuntu 18.04
+
 * Install Qt:  
   ```sudo apt install qt5-default```  
 * Install GStreamer:  
