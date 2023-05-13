@@ -43,12 +43,12 @@ All the test were made using Ubuntu 18.04
 
  * Install DarkHelp: 
   
-  ```sudo apt-get install cmake build-essential libtclap-dev libmagic-dev libopencv-dev```  
-  ```git clone https://github.com/stephanecharette/DarkHelp.git```  
-  ```cd DarkHelp```  
-  ```mkdir build```  
-  ```cd build```  
-  ```cmake -DCMAKE_BUILD_TYPE=Release ..```  
-  ```make```  
-  ```make package```  
-  ```sudo dpkg -i darkhelp*.deb```  
+   ```sudo apt-get install cmake build-essential libtclap-dev libmagic-dev libopencv-dev```  
+   ```git clone https://github.com/stephanecharette/DarkHelp.git```  
+   ```cd DarkHelp```  
+   ```mkdir build```  
+   ```cd build```  
+   ```cmake -DCMAKE_BUILD_TYPE=Release ..```  
+   ```make```  
+   ```make package```  
+   ```sudo dpkg -i darkhelp*.deb```  
