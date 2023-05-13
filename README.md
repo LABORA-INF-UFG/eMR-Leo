@@ -3,6 +3,7 @@ Repository focused on documentation related to the Mobile AR project
 
 - [Setting up the environment](#setting-up-the-environment)
 - [Running the server](#running-the-server)
+
 ### Setting up the environment
 All the test were made using Ubuntu 18.04 and OpenCV4.
 
@@ -66,4 +67,21 @@ All the test were made using Ubuntu 18.04 and OpenCV4.
   * Build the server:
 
     ```qmake && make```
+    
+  ### Running the server
+  
+  If everything has gone well so far you will be able to run the MR-Leo server. You have a few usage options:
+  
+  * Use a mock client capturing the webcam available on your computer:
+    ```./MR-Leo-sever -y -c 0 ``` #here i'm using my /dev/video0
+    
+  * Use a mock client passing some video as a parameter:
+    ```./MR-Leo-server -m myvideo.mp4```
+    
+   * Use a mock client passing some video as a parameter:
+
+    ```./MR-Leo-server -y```
+    
+   For that you will need to build the client side according to the guidelines of the original author of MR-Leo. See at: https://gitlab.liu.se/ida-rtslab/public-code/2019_mrleo_client
+   
   
