@@ -78,7 +78,7 @@ All the test were made using Ubuntu 18.04 and OpenCV4.
   * Use a mock client passing some video as a parameter:  
     ```./MR-Leo-server -m myvideo.mp4```  
     
-   * Use a mock client passing some video as a parameter: 
+   * Use an Android client that captures your mobile device's camera:   
      ```./MR-Leo-server -y``` 
     
   For that you will need to build the client side according to the guidelines of the original author of MR-Leo. See at: https://gitlab.liu.se/ida-rtslab/public-code/2019_mrleo_client
