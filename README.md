@@ -52,18 +52,18 @@ All the test were made using Ubuntu 18.04 and OpenCV4.
    ```make package```  
    ```sudo dpkg -i darkhelp*.deb```  
    
-  * Install Pangolin:
+  * Install Pangolin: 
   
-  ``` git clone https://github.com/stevenlovegrove/Pangolin.git```
-  ```cd Pangolin```
-  ```git checkout tags/v0.5```
-  ```mkdir build```
-  ```cd build```
-  ```cmake ..```
-  ```make -j```
-  ```sudo cp src/libpangolin.so /usr/lib```
+   ``` git clone https://github.com/stevenlovegrove/Pangolin.git``` 
+   ```cd Pangolin``` 
+   ```git checkout tags/v0.5``` 
+   ```mkdir build``` 
+   ```cd build``` 
+   ```cmake ..``` 
+   ```make -j``` 
+   ```sudo cp src/libpangolin.so /usr/lib``` 
   
   * Build the server:
 
-  ```qmake && make```
+   ```qmake && make```
   
