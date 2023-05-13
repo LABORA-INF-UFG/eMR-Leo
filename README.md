@@ -72,13 +72,13 @@ All the test were made using Ubuntu 18.04 and OpenCV4.
   
   If everything has gone well so far you will be able to run the MR-Leo server. You have a few usage options:
   
-  * Use a mock client capturing the webcam available on your computer:
+  * Use a mock client capturing the webcam available on your computer:  
     ```./MR-Leo-sever -y -c 0 ``` #here i'm using my /dev/video0
     
-  * Use a mock client passing some video as a parameter:
+  * Use a mock client passing some video as a parameter:  
     ```./MR-Leo-server -m myvideo.mp4```
     
-   * Use a mock client passing some video as a parameter:
+   * Use a mock client passing some video as a parameter: 
 
     ```./MR-Leo-server -y```
     
