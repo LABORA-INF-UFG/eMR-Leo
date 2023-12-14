@@ -17,6 +17,7 @@
 #include <QDir>
 #include <QThread>
 #include <QElapsedTimer>
+#include <QDateTime>
 #include <DarkHelp.hpp>
 
 
