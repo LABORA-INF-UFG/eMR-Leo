@@ -98,7 +98,6 @@ void YoloProcesser::setDebugMode(bool enable)
 void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
 {
   fDebug << "Yolo::Processer";
-  QThread::sleep(1);
 
   Q_UNUSED(session);
   cv::Mat dstImage = *image;
@@ -108,7 +107,15 @@ void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
   nn->config.threshold = 0.4;
   const auto results = nn->predict(dstImage);
 
-  
+  QElapsedTimer processingTimeTimer;
+  processingTimeTimer.start();
+  qsrand(QTime::currentTime().msecsSinceStartOfDay());
+  qint64 startTime = 0;
+
+  if (mLogTime) {
+    startTime = processingTimeTimer.nsecsElapsed();
+  }
+    
   cv::Rect roi;
     for (const auto & prediction : results)
     {
@@ -119,7 +126,11 @@ void YoloProcesser::process(qint32 session, quint32 frameid, cvMatPtr image)
       std::string txt = prediction.name;
       cv::putText(dstImage, txt, cv::Point(roi.x,roi.y+2), cv::FONT_HERSHEY_PLAIN, 2.0, colour); 
     }
-  
+
+  if (mRunning && mLogTime) {
+    mProcessingFinishedTimes.insert(frameid, mUptime->nsecsElapsed());
+  }
+    
   if (mEmitJPEG) {
     // fDebug << "Emitting JPEG";
     emit sendFile(mSession, NetworkConnection::File(
