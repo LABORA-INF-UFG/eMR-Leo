@@ -14,6 +14,9 @@
 #include <QUdpSocket>
 #include <QImage>
 #include <QJsonObject>
+#include <QFile>
+#include <QTextStream>
+#include <QTimer>
 // #include "ORBVocabulary.h"
 #include <DarkHelp.hpp>
 #include "videoreceiver.h"
@@ -58,6 +61,8 @@ public:
   void addMockClient(bool useWebcam, QString path="");
   void addFilewriter(QString path="");
   void forceVideoInputFromCamera(QString path);
+  void createDetailCsvFile();
+  void createAverageCsvFile();
 
 signals:
   void startMock(unsigned long delay, unsigned long interval, bool repeat,
@@ -101,6 +106,9 @@ private:
   QElapsedTimer* mUptime;
   bool mIdentifyColorFrame;
   int mJpegQualityLevel;
+  QFile detailCsvFile;
+  QFile averageCsvFile;
+  QTimer *mTimer;
 };
 
 /**
