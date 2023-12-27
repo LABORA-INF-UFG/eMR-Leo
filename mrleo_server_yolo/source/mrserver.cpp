@@ -31,6 +31,10 @@
 #include <QElapsedTimer>
 #include <QDebug>
 #include <QtGlobal>
+#include <QCoreApplication>
+#include <QFile>
+#include <QTextStream>
+#include <QTimer>
 
 namespace MRLeo {
 
@@ -102,8 +106,40 @@ MRServer::MRServer()
     }
   }
   qDebug() << " +------------------------------------";
+  createDetailCsvFile();
+  createAverageCsvFile();
+
+  //mTimer = new QTimer(this);
+  //connect(mTimer, &QTimer::timeout, this, &MRServer::removeSession);
+  //mTimer->start(60000); // 60 segundo
+}
 
 
+void MRServer::createDetailCsvFile(){
+    QString nomeArquivo = "coleta_detalhada.csv";
+
+    detailCsvFile.setFileName(nomeArquivo);
+   
+    if (!detailCsvFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qDebug() << "Erro ao abrir o arquivo CSV.";
+    }
+
+    QTextStream stream(&detailCsvFile);
+    stream << "frame,processing_time(ms),mr_time(ms),frame_arrival_time(ms),diff,dropped" << endl; // Cabeçalho
+}
+
+void MRServer::createAverageCsvFile(){
+
+QString nomeArquivo = "coleta_medias.csv";
+
+    averageCsvFile.setFileName(nomeArquivo);
+
+    if (!averageCsvFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qDebug() << "Erro ao abrir o arquivo CSV.";
+    }
+
+    QTextStream stream(&averageCsvFile);
+    stream << "total_frames_capturados,total_frames_processados,porcentagem_perda,media_tempo_processamento,media_tempo_mr,mediana_tempo_processamento,mediana_tempo_mr,tempo_total,media_fps" << endl; // Cabeçalho
 }
 
 /**
@@ -169,6 +205,7 @@ void MRServer::startServer(quint16 tcpPort, quint16 udpPort)
                    Qt::DirectConnection);
   QObject::connect(mTcpCon, &NetworkConnection::sessionDestroyed,
                    this, &MRServer::removeSession);
+
 
   qDebug() << " +------------------------------------";
   qDebug() << " |           Port (TCP):" << mTcpCon->getPort();
@@ -668,6 +705,10 @@ void MRServer::removeSession(qint32 sessionId)
     qint64 timeLast = std::numeric_limits<qint64>::min();
     QMapIterator<quint32, qint64> arrivedIt(videoarrivedtimes);
     qint64 lastArrivedTime = 0;
+    QString string1;
+    QString string2;
+    QString string3;
+
     while (arrivedIt.hasNext()) {
       arrivedIt.next();
       if (imagesprocessortimes.contains(arrivedIt.key())) {
@@ -695,12 +736,32 @@ void MRServer::removeSession(qint32 sessionId)
                   .arg(arrivedIt.key(), -4)
                   .arg(processingtime, -4)
                   .arg(mrtime, -4);
+        
+        string1 = QString("%1,%2,%3,")
+                  .arg(arrivedIt.key(), -4)
+                  .arg(processingtime, -4)
+                  .arg(mrtime, -4);
       }
+
+      string2 = QString("%1,%2,%3")
+                .arg(qRound(((double) (arrivedIt.value())) / (1000 * 1000)))
+                .arg(qRound(((double) (arrivedIt.value() - lastArrivedTime)) / (1000 * 1000)))
+                .arg(imagesprocessortimes.contains(arrivedIt.key()) ? "No" : "Yes");
+      lastArrivedTime = arrivedIt.value();
+
       fDebug << QString("Frame arrival time: %1 Diff: %2 Dropped: %3")
                 .arg(qRound(((double) (arrivedIt.value())) / (1000 * 1000)))
                 .arg(qRound(((double) (arrivedIt.value() - lastArrivedTime)) / (1000 * 1000)))
                 .arg(imagesprocessortimes.contains(arrivedIt.key()) ? "No" : "Yes");
       lastArrivedTime = arrivedIt.value();
+
+      if (detailCsvFile.isOpen()) {
+        QTextStream stream(&detailCsvFile);
+        stream << string1 + string2 << endl;
+      } else {
+        qDebug() << "Erro: o arquivo CSV não está aberto.";
+      }
+
     }
     fDebug << "---------------------------------------";
     fDebug << "Frames arrived:      " << videoarrivedtimes.size();
@@ -721,7 +782,26 @@ void MRServer::removeSession(qint32 sessionId)
     }
     fDebug << "=======================================";
 
+    string3 = QString("%1,%2,%3,%4,%5,%6,%7,%8,%9")
+              .arg(videoarrivedtimes.size())
+              .arg(imagesprocessortimes.size())
+              .arg(100 * (1 - (double)imagesprocessortimes.size() / (videoarrivedtimes.empty() ? 0 : videoarrivedtimes.size())))
+              .arg(totalprocessingtime / processedframes)
+              .arg(totalcvtime / processedframes)
+              .arg(median(processingMedianVector))
+              .arg(median(mrMedianVector))
+              .arg((timeLast - timeFirst) / 1000000)
+              .arg((double) processedframes / ((timeLast - timeFirst) / 1000000000));
+
+
+    if (averageCsvFile.isOpen()) {
+        QTextStream stream(&averageCsvFile);
+        stream << string3 << endl;
+    } else {
+        qDebug() << "Erro: o arquivo CSV não está aberto.";
+    }
   }
+  //mTimer->stop();
   mSessionsListmutex.unlock();
   delete session;
 }
