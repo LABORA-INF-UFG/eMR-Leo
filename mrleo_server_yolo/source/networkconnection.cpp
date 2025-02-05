@@ -45,9 +45,14 @@ QMap<quint32, qint64> NetworkConnection::getProcessingTimes(qint32 session)
   auto timelogs = mTimeLogs.value(session, nullptr);
   mTimeLogsMutex.unlock();
   QMap<quint32, qint64> retMap;
+  fDebug << "Tenho time logs?:" << timelogs;
   if (timelogs) {
     retMap = *timelogs;
     retMap.detach();
+  }
+  if(retMap.isEmpty()){
+    fDebug << "Using UDP" << retMap.isEmpty();
+    return retMap;
   }
   retMap.remove(retMap.lastKey());
   return retMap;
