@@ -593,6 +593,17 @@ void MRServer::newSession(qint32 sessionId, QString host, quint16 port)
   }
 #endif
 
+//timer para matar sessão depois de 60 segundos
+QTimer* sessionTimer = new QTimer(this);
+sessionTimer->setSingleShot(true);
+connect(sessionTimer, &QTimer::timeout, this, [this, sessionId](){
+    fDebug << "Forçando a remoção da sessão após 60 segundos. id: " << sessionId;
+    removeSession(sessionId);
+});
+
+//Inicia timer
+sessionTimer-> start(60000);
+
   // Receive data
   NetworkConnection *currCon = mTcpCon;
   for (int i = 0; i < (2 + mMockClients.size()); i++) {
