@@ -1,14 +1,3 @@
-This is an example of how to create a CMake-based C++ project that uses the
-DarkHelp library.
-
-The CMakeLists.txt file will pull in darknet, OpenCV, and DarkHelp.
-
-The example.cpp file loads a neural network, sets several example options,
-annotates a single image file, and displays the results.
-
-To build:
-
-	mkdir build
-	cd build
-	cmake ..
-	make
+version https://git-lfs.github.com/spec/v1
+oid sha256:4dc0398c15a997df9bd66e8e5cd8dec924930c6c393c936b0a3ae4518697fd94
+size 347
