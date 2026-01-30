@@ -1,4 +1,4 @@
-# Mobile-AR
+# eMR-Leo
 Repository focused on documentation related to the Mobile AR project
 
 - [Setting up the environment](#setting-up-the-environment)
